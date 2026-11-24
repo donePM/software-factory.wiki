@@ -40,7 +40,26 @@ The pane shows one view at a time:
 
 A press on a button copies the text to the clipboard of the surface of the press.
 
+## Factory widget
+
+The session start and `/factory-pane` ask for the pane with `placement: 'widget'`.
+A surface with no widgets (terminal, VS Code) ignores this request and shows the full pane as before.
+The Claude Desktop app shows a compact widget. You expand it to get the full pane.
+
+The widget shows text only. It has no button and no link, because a click possibly does not reach a widget.
+It shows these rows:
+1. `.factory/config.json` is missing: only "Setup is not complete. Run /factory:setup."
+2. `config.json` exists and there is no valid snapshot: only "No snapshot yet. Run /factory:status to write it."
+3. Otherwise, the counts row `<used>/<total> slots · <n> running · <m> waiting`.
+4. Then a row `Next: <command>`:
+   - Jobs wait: `#<n> <command>` of the waiting job with the lowest number. Without a command, it shows the next-step text.
+   - No job waits and no job runs: `/factory:run` when `ready > 0`, else `/factory:add <text>`.
+   - Jobs run and no job waits: no `Next` row.
+
+The pane in the dock and inline placement does not change.
+
 ## Changes
 - #136: show jobs in the `docs` state as running, and count their slot.
 - #137: show a closed job after a failed wiki push, with the retry step.
 - #150: show the next human step, link, and copy button in the pane.
+- #151: add a compact text widget for the Desktop app.
