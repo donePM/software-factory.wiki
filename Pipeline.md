@@ -24,6 +24,22 @@ An operator comment or a spec change after the stop unblocks a `needs-human` job
 Then the job gets the next free slot, before a new issue.
 `/factory:run <n>` still starts issue `n`.
 
+### Spec change after a review stop
+
+A review can stop a job with `Factory stopped: Round <N> needs a spec change.`
+The comment ends with the line `Comment the spec change you approve, or edit the spec comment. Then run /factory:run <n>.`
+`job_sync` returns `specAsked: true` when the job is `needs-human`, `Round` is more than 0, and the newest stop comment of the operator account names this round and a spec change.
+Then `/factory:run <n>` decides in this order:
+1. `Round` is 0: `to: spec` and start the `spec-writer`.
+2. The spec comment changed (`specChanged: true`): `to: build`.
+3. `specAsked: true`: `to: spec` and start the `spec-writer`. The job keeps `spec.md` and its round.
+4. Else `to: build`.
+
+The `spec-writer` updates the existing `spec.md` from the newest operator comment.
+It keeps the parts that the comment does not change.
+The move from `spec` to `build` posts the new spec comment and starts round N+1.
+At `maxRounds`, the job goes to `needs-human` with the round-limit stop and starts no round.
+
 ## Agents
 
 | Agent | Step | Writes |
@@ -112,3 +128,4 @@ The [Docs step](Docs-Step) page has the details.
 - #137: name the retry step after a failed wiki push.
 - #146: update feature pages, not one page for each issue.
 - #221: mark an AC as regression when the base code already meets it.
+- #242: send a spec stop back to the spec-writer, then build round N+1.
