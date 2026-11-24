@@ -42,6 +42,17 @@ It keeps the parts that the comment does not change.
 The move from `spec` to `build` posts the new spec comment and starts round N+1.
 At `maxRounds`, the job goes to `needs-human` with the round-limit stop and starts no round.
 
+### Spec change after a blocked build
+
+The builder can also ask for a spec change.
+When only a spec change lets it finish, it writes `STATUS: BLOCKED` in `build.md`.
+The first non-empty line under `## Summary` is `Needs a spec change.`, followed by the reason.
+`job_advance` with `from: build`, `to: needs-human`, and a `reason` reads `round-<N>/build.md`.
+When `build.md` has this marking, the stop comment is `Factory stopped: Round <N> needs a spec change.`, an empty line, and the reason.
+This is the same stop line as after a review stop, so `specAsked` is `true` and the resume goes to `spec`, as in the order above.
+A blocked build without the line, and a gate stop, still post `Factory stopped: <reason>`.
+Their resume goes to `build`, and `to: spec` fails with `bad-state`.
+
 ## Agents
 
 | Agent | Step | Writes |
@@ -201,3 +212,4 @@ The [Docs step](Docs-Step) page has the details.
 - #251: let `/factory:run <n>` resume a closed issue in `docs`.
 - #247: name the overlap with a running job in `running.md`, and skip its part in the spec.
 - #257: the builder regenerates the texts module after a text change, and the code reviewer flags a stale one.
+- #255: send a blocked build that needs a spec change to the spec-writer.
