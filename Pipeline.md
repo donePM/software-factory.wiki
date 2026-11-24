@@ -121,6 +121,31 @@ A failed gate sends the job back to the builder in the same round.
 After 3 failed gates in one round, the job goes to `needs-human`.
 On a green gate, the factory pushes the branch and opens the PR.
 
+### Unpinned actions
+
+The gate fails when a workflow uses an action that is not pinned to a full commit SHA.
+A moved tag or branch could then change the code that CI runs.
+The check runs in all rounds (`round-N`, `merge`, and `setup`).
+It reads each `*.yml` and `*.yaml` file in `.github/workflows/` of the worktree, in sorted order.
+It runs no command and needs no network.
+A repo without this folder passes the check.
+
+A `uses:` value passes when it has one of these forms:
+- `<owner/repo>@<40 hexadecimal characters>`, also with quotes and a trailing `# v7.0.1` comment.
+- A local path that starts with `./`.
+- A `docker://` reference.
+
+Any other value fails: a tag, a branch, a short SHA, or no `@` ref.
+`checks.md` then has the verdict `FAIL` and a section with one line for each bad value:
+
+```
+## Unpinned actions
+- .github/workflows/<file>: <uses value>
+```
+
+Pin the listed actions to a full commit SHA and run the gate again.
+The check matches `uses:` lines one by one. It is not a YAML parser, so multi-line or flow-style `uses` values are not seen.
+
 ## Reviews
 
 The intake gives the surfaces of the change.
@@ -213,3 +238,4 @@ The [Docs step](Docs-Step) page has the details.
 - #247: name the overlap with a running job in `running.md`, and skip its part in the spec.
 - #257: the builder regenerates the texts module after a text change, and the code reviewer flags a stale one.
 - #255: send a blocked build that needs a spec change to the spec-writer.
+- #176: fail the gate on a workflow action without a full commit SHA.
