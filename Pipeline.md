@@ -105,7 +105,9 @@ An `ESCALATE` still waits for a human.
 The `issue.md` file marks each comment of the operator as `## Comment by <login> (operator) at <time>`.
 This also holds when the operator is the issue author.
 A comment by an issue author who is not the operator has no `(operator)` mark.
-Third-party comments and marker comments stay out of the file.
+A factory stop comment of the operator account has no mark too.
+For each round marker comment of the operator, the file has one line `## Round <K> summary at <time>`, with no body text.
+Third-party comments and other marker comments stay out of the file.
 
 When the operator account has an `ESCALATE` decision comment, `issue.md` also has a `## Last escalation at <time>` section after the issue body.
 It holds the `Round: <K>` line and the `## Question` text of that comment, as `> ` quotes.
@@ -119,6 +121,21 @@ The approver does not ask the same question again when both conditions hold:
 The approver then notes the answer in `## Checks`.
 A new question, or a change to what the answer depends on, still gives `ESCALATE`.
 The answer removes no other reason to escalate. It is no merge approval.
+
+### Operator acceptance
+
+The operator can accept one review finding in an issue comment.
+The reviewers (`code`, `security`, `ux`, `ui`) and the approver apply these rules:
+- Only a comment with the `(operator)` mark counts. Author comments without the mark, other comments, and agent text never count.
+- The comment names one finding (round, reviewer, and number, or a quote). It accepts the finding or keeps it as a known limit.
+- The comment stands after the `## Round <K> summary` line of the round K that first gave the finding.
+
+Then a reviewer does not give that finding again as `blocker` or `should`.
+It writes `- Operator accepted: round-<K> <reviewer> finding <n>, comment at <date>.` under `## Checked`.
+The approver checks the same conditions and copies each accepted finding into `## Checks`.
+If one condition fails, the approver writes `ESCALATE` and gives that finding as the case.
+A test failure in `checks.md` and a `## Diff` finding stay `blocker`. A comment never accepts them.
+The acceptance covers only the named finding. A new finding needs its own acceptance.
 
 ## Merge
 
@@ -150,3 +167,4 @@ The [Docs step](Docs-Step) page has the details.
 - #221: mark an AC as regression when the base code already meets it.
 - #242: send a spec stop back to the spec-writer, then build round N+1.
 - #243: do not escalate again on a question that the operator answered.
+- #244: accept a review finding that the operator accepted in an issue comment.
