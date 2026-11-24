@@ -29,7 +29,7 @@ Then the job gets the next free slot, before a new issue.
 | Agent | Step | Writes |
 |---|---|---|
 | `intake` | Reads the issue. Accepts it, asks the author (`needs-info`), or rejects it. | `intake.md` |
-| `spec-writer` | Writes testable acceptance criteria. | `spec.md` |
+| `spec-writer` | Writes testable acceptance criteria. It reads the base code for each criterion. | `spec.md` |
 | `builder` | Builds the change test-first in the job worktree. | commits, `round-N/build.md` |
 | `gate-runner` | Runs the gate one time. | `round-N/checks.md` |
 | `code-reviewer`, `security-reviewer`, `ux-reviewer`, `ui-reviewer` | Review one round. | `round-N/review-<r>.md` |
@@ -39,6 +39,14 @@ Then the job gets the next free slot, before a new issue.
 
 Agents have no GitHub access.
 The factory tools push the branch and open the PR.
+
+## Regression criteria
+
+The spec-writer reads the base code in the worktree for each acceptance criterion (AC).
+When the base code already meets an AC, the spec-writer marks it `(regression)`.
+It does this also when the issue asks for that behavior.
+The test of a `(regression)` AC passes before and after the change.
+The spec-writer never uses the mark for behavior that the base code does not meet yet.
 
 ## Rounds
 
@@ -103,3 +111,4 @@ The [Docs step](Docs-Step) page has the details.
 - #133: rebuild `docs.md` on another machine.
 - #137: name the retry step after a failed wiki push.
 - #146: update feature pages, not one page for each issue.
+- #221: mark an AC as regression when the base code already meets it.
