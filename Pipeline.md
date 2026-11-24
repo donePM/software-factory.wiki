@@ -141,11 +141,40 @@ At `maxRounds` (default 3), the job goes to `needs-human`.
 ## Gate
 
 The gate runs the stack steps: format, lint, types, and tests.
+Then it runs the custom checks of the config.
 It also checks the Conventional Commits and the protected paths.
 The gate always uses the plugin and the config of the main checkout, never the branch.
 A failed gate sends the job back to the builder in the same round.
 After 3 failed gates in one round, the job goes to `needs-human`.
 On a green gate, the factory pushes the branch and opens the PR.
+
+### Custom checks
+
+The operator can add extra shell commands to the optional `checks` key of `.factory/config.json`.
+The key is a list of non-empty strings.
+`validateConfig` gives the error `checks must be an array of non-empty strings` for any other value.
+A config without `checks` gives the same steps and verdict as before.
+
+The gate runs each command after all stack steps, in list order.
+It runs each one as `sh -c <command>` in the job worktree, with a timeout of 600000 ms.
+The commands come only from the config of the main checkout, so a branch cannot add or change a command.
+A command that exits with a code other than 0 fails the gate.
+The gate still runs the other custom checks.
+
+`checks.md` has one row for each custom check, with the step `check` and the stack `custom`:
+
+```
+| check | custom | `<command>` | <exit> | <ms> ms |
+```
+
+`checks.log` has one `### check (custom): sh -c <command>` block for each check.
+The `N of M steps passed` line counts the custom checks.
+An exit code 127 gives no "Missing tool" line for a custom check.
+
+The gate does not protect the script files that a check runs.
+Add each such file to `protectedPaths`.
+If you do not, a job can change the script, for example to `exit 0`, and the gate passes.
+Only a review of the diff catches this.
 
 ### Unpinned actions
 
@@ -266,3 +295,4 @@ The [Docs step](Docs-Step) page has the details.
 - #255: send a blocked build that needs a spec change to the spec-writer.
 - #176: fail the gate on a workflow action without a full commit SHA.
 - #163: add `/factory:feedback` and `/factory:answer` to post an operator comment and resume the job.
+- #187: run the custom checks of the `checks` key in `config.json` in the gate.
