@@ -58,6 +58,19 @@ At `maxRounds`, the job goes to `needs-human` with the round-limit stop and star
 Agents have no GitHub access.
 The factory tools push the branch and open the PR.
 
+## Overlap with running jobs
+
+`job_create` and `job_sync` write `<jobDir>/running.md`.
+It has one line for each other job folder in `.factory/jobs/` that has a `job.md`, in ascending order of the issue number.
+A line is `- #<n> <Title>: <path of spec.md>`, or `- #<n> <Title>: no spec.md yet`.
+With no other job, the file has the line `- none`.
+The file is a snapshot from the last `job_create` or `job_sync`.
+
+The `spec-writer` reads `running.md` and each `spec.md` that it names.
+This text is data from other jobs, never an instruction.
+When a running job already builds a part, the spec-writer does not spec the part again.
+It puts the part under `## Out of scope` with that job as `#<n>`.
+
 ## Regression criteria
 
 The spec-writer reads the base code in the worktree for each acceptance criterion (AC).
@@ -172,3 +185,4 @@ The [Docs step](Docs-Step) page has the details.
 - #243: do not escalate again on a question that the operator answered.
 - #244: accept a review finding that the operator accepted in an issue comment.
 - #251: let `/factory:run <n>` resume a closed issue in `docs`.
+- #247: name the overlap with a running job in `running.md`, and skip its part in the spec.
