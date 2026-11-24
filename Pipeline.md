@@ -23,6 +23,8 @@ The `queue` tool names these jobs in `heldBy`.
 An operator comment or a spec change after the stop unblocks a `needs-human` job.
 Then the job gets the next free slot, before a new issue.
 `/factory:run <n>` still starts issue `n`.
+It must be an open issue, or a closed issue in `docs` (the merge closes the issue before the docs step).
+Other closed issues, PRs, and `done` or `rejected` issues stop the start.
 
 ### Spec change after a review stop
 
@@ -157,6 +159,7 @@ A failed wiki push sets `needs-human`. The merge stays.
 `/factory:status` shows the closed job.
 Fix the cause. Then run `/factory:run` without an issue number.
 The sweep sets `docs` again, and the documenter runs again.
+`/factory:run <n>` also resumes the closed job in `docs`.
 The [Docs step](Docs-Step) page has the details.
 
 ## Changes
@@ -168,3 +171,4 @@ The [Docs step](Docs-Step) page has the details.
 - #242: send a spec stop back to the spec-writer, then build round N+1.
 - #243: do not escalate again on a question that the operator answered.
 - #244: accept a review finding that the operator accepted in an issue comment.
+- #251: let `/factory:run <n>` resume a closed issue in `docs`.

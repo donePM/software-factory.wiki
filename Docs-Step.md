@@ -41,6 +41,14 @@ It refuses `docs.md` with the error `docs-not-done` when the status is not `DONE
 Both errors come before any wiki git call.
 A failed clone in `job_sync` stops with the error `wiki-clone` and a `Fix:` line.
 
+## Resume a closed docs issue
+
+The merge closes the issue before the docs step runs.
+`/factory:run <n>` accepts this closed issue when it has the `factory:docs` label.
+`queue` lists the job under `running`, adds no label, and the documenter starts.
+`/factory:run <n>` still refuses other closed issues (no status label, `done`, or `rejected`) with `#<n> is closed`.
+It also refuses a PR, and an open issue in `done` or `rejected`.
+
 ## Credentials
 
 All wiki git calls get the credentials from gh.
@@ -77,3 +85,4 @@ Two docs jobs can push at the same time. Then the second push fails, and the job
 - #137: show the retry step after a failed wiki push.
 - #138: give the wiki git calls the gh credentials.
 - #146: keep one page for each feature, and delete the `Issue-<n>` pages.
+- #251: let `/factory:run <n>` resume a closed issue in `docs`.
