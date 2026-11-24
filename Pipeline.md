@@ -26,6 +26,32 @@ Then the job gets the next free slot, before a new issue.
 It must be an open issue, or a closed issue in `docs` (the merge closes the issue before the docs step).
 Other closed issues, PRs, and `done` or `rejected` issues stop the start.
 
+### Feedback and answer commands
+
+Two commands post the operator comment and resume the job in one step:
+- `/factory:feedback <n> <text>` for a job in `needs-human`.
+- `/factory:answer <n> <text>` for a job in `needs-info`.
+
+Each command takes the number and the text only from its arguments.
+It calls the `issue_comment` tool with the state that it expects.
+Only these two commands call the tool. No agent has it.
+The tool reads the issue and checks that its one status label is the expected state.
+Then it posts the trimmed text as one plain comment and returns the issue and the state.
+The tool posts nothing and returns an error in these cases:
+- The status label is not the expected state (`wrong-state`).
+- The text is empty (`bad-text`).
+- The text starts with `Factory stopped: ` (`bad-text`).
+- The first line of the text is a factory marker line (`bad-text`).
+
+On success, the command follows the `/factory:run` flow for issue `n`.
+It adds no new pipeline step.
+On an error, the command shows the error and its `Fix` line and starts nothing.
+After one of these commands, the main session cannot run Bash, as after `/factory:run`.
+
+An operator comment with the `(operator)` mark stays in `issue.md`.
+A `needs-info` job also resumes after an operator comment that is newer than the intake question.
+A marker comment and a comment that starts with `Factory stopped: ` do not count.
+
 ### Spec change after a review stop
 
 A review can stop a job with `Factory stopped: Round <N> needs a spec change.`
@@ -239,3 +265,4 @@ The [Docs step](Docs-Step) page has the details.
 - #257: the builder regenerates the texts module after a text change, and the code reviewer flags a stale one.
 - #255: send a blocked build that needs a spec change to the spec-writer.
 - #176: fail the gate on a workflow action without a full commit SHA.
+- #163: add `/factory:feedback` and `/factory:answer` to post an operator comment and resume the job.

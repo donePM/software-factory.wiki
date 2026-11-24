@@ -31,6 +31,8 @@ The README gives the steps for Claude Desktop and for updates.
 | `/factory:setup` | Checks the tools, writes `.factory/config.json` and the labels, and runs a first gate check. |
 | `/factory:add <todos>` | Makes issues from free text, one issue for each piece of work. |
 | `/factory:run [n]` | Starts the ready issues, or only issue `n`. It works from right to left on the board. A job in `approved` or `needs-human` holds new issues (`heldBy`). |
+| `/factory:feedback <n> <text>` | Posts your text as a comment on the `needs-human` job `n`. Then it runs the job as `/factory:run <n>`. |
+| `/factory:answer <n> <text>` | Posts your answer as a comment on the `needs-info` job `n`. Then it runs the job as `/factory:run <n>`. |
 | `/factory:status` | Shows the free slots and the ready, running, and waiting jobs. |
 | `/factory:approve <n>` | Records your approval on the PR. It merges nothing. |
 | `/factory:merge <n>` | Syncs the branch, runs the gate, and merges the PR. |
@@ -44,7 +46,7 @@ This label is the only place for the job state.
 |---|---|---|
 | (no state) | The issue is in the backlog. | `intake` |
 | `intake` | The intake agent reads the issue. | `spec`, `needs-info`, `rejected`, `needs-human` |
-| `needs-info` | The factory waits for an answer from the author. | `intake` |
+| `needs-info` | The factory waits for an answer from the author or the operator. | `intake` |
 | `spec` | The spec writer writes the spec. | `build`, `needs-human` |
 | `build` | The builder and the gate run. | `review`, `needs-human` |
 | `review` | The reviewers run. | `build`, `approved`, `needs-human` |
@@ -89,3 +91,4 @@ This page links every feature page.
 - #87: add the start page and the pipeline page.
 - #146: link the feature pages, not the job pages.
 - #150: Status link names the factory pane.
+- #163: add `/factory:feedback` and `/factory:answer` to the commands.
