@@ -100,6 +100,26 @@ This command is the approval.
 With `merge.auto: true` in `.factory/config.json`, an `APPROVE` starts the merge without a human step.
 An `ESCALATE` still waits for a human.
 
+### Answered question
+
+The `issue.md` file marks each comment of the operator as `## Comment by <login> (operator) at <time>`.
+This also holds when the operator is the issue author.
+A comment by an issue author who is not the operator has no `(operator)` mark.
+Third-party comments and marker comments stay out of the file.
+
+When the operator account has an `ESCALATE` decision comment, `issue.md` also has a `## Last escalation at <time>` section after the issue body.
+It holds the `Round: <K>` line and the `## Question` text of that comment, as `> ` quotes.
+With no such comment, or with an `APPROVE` decision, the section is absent.
+A decision marker comment by another user never gives the section.
+
+The approver does not ask the same question again when both conditions hold:
+- An `(operator)` comment later than the `## Last escalation` time answers the quoted question explicitly. A vague comment such as "go on" is no answer.
+- The commits after that time (`git rev-list --since=<time> HEAD`) do not change what the answer depends on.
+
+The approver then notes the answer in `## Checks`.
+A new question, or a change to what the answer depends on, still gives `ESCALATE`.
+The answer removes no other reason to escalate. It is no merge approval.
+
 ## Merge
 
 The `merger` agent calls the `merge` tool.
@@ -129,3 +149,4 @@ The [Docs step](Docs-Step) page has the details.
 - #146: update feature pages, not one page for each issue.
 - #221: mark an AC as regression when the base code already meets it.
 - #242: send a spec stop back to the spec-writer, then build round N+1.
+- #243: do not escalate again on a question that the operator answered.
