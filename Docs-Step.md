@@ -49,6 +49,19 @@ The merge closes the issue before the docs step runs.
 `/factory:run <n>` still refuses other closed issues (no status label, `done`, or `rejected`) with `#<n> is closed`.
 It also refuses a PR, and an open issue in `done` or `rejected`.
 
+## Rules for the documenter
+
+The documenter writes `docs.md` only with the `Write` tool, never through Bash.
+A redirect, `tee`, `cat <<EOF`, and a script are not allowed.
+It uses Bash only to read:
+- `git -C <worktree> diff`, `git -C <worktree> log`, and `git -C <worktree> rev-parse`.
+- Read commands in `<jobDir>/wiki`.
+
+When a hook blocks a command, the documenter does not run it again with other words.
+It does not run another command that does the same thing.
+When the hook blocks the required diff step, it writes `STATUS: BLOCKED`.
+These rules are prompt text. The hooks are the real control.
+
 ## Credentials
 
 All wiki git calls get the credentials from gh.
@@ -86,3 +99,4 @@ Two docs jobs can push at the same time. Then the second push fails, and the job
 - #138: give the wiki git calls the gh credentials.
 - #146: keep one page for each feature, and delete the `Issue-<n>` pages.
 - #251: let `/factory:run <n>` resume a closed issue in `docs`.
+- #246: the documenter writes `docs.md` only with `Write`, and reads with Bash only.
