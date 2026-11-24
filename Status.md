@@ -19,6 +19,28 @@ A failed wiki push sets a closed job to `needs-human`.
 The factory also reads closed issues in this state.
 The row of such a job tells you to run `/factory:run` without an issue number.
 
+## Factory pane
+
+The factory pane shows the snapshot in `.factory/status.json`.
+It reads only local files and calls no remote service.
+Each waiting row of the snapshot has a `command` field. The value is a string or `null`.
+
+| State | `command` |
+|---|---|
+| `approved` | `/factory:merge <n>`, or `null` with `merge.auto: true` |
+| `needs-human` | `/factory:run <n>`, or `/factory:run` for a closed issue |
+| `conflict` | `/factory:run <n>` |
+| `needs-info`, `needs-design`, other states | `null` |
+
+The pane shows one view at a time:
+1. `.factory/config.json` is missing: the row "Setup is not complete. Run /factory:setup." and a button that copies `/factory:setup`. This check does not look at labels, board, or stacks.
+2. `config.json` exists and `status.json` is missing or not JSON: the row "No snapshot yet. Run /factory:status to write it."
+3. One or more jobs wait: the header, then the waiting job with the lowest issue number. It shows `#<n> <title> · waits for you`, the next-step text, a link, and a button with the command. A job with `command: null` has no button. Each other waiting job gets one line `#<n> <command>`, or `#<n> <next>` without a command.
+4. No job waits: the header, the ready count, and the running jobs. With no running job, a button copies `/factory:run` when `ready > 0`. With `ready = 0`, the pane shows "Nothing to do." and a button `/factory:add <text>` that copies `/factory:add ` with a space at the end.
+
+A press on a button copies the text to the clipboard of the surface of the press.
+
 ## Changes
 - #136: show jobs in the `docs` state as running, and count their slot.
 - #137: show a closed job after a failed wiki push, with the retry step.
+- #150: show the next human step, link, and copy button in the pane.

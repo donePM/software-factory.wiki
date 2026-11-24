@@ -8,7 +8,7 @@ A human approves and merges the PR.
 
 - [Pipeline](Pipeline): how a job goes through the factory.
 - [Setup](Setup): how `/factory:setup` prepares a repo, and the wiki check.
-- [Status](Status): the running and waiting jobs in `/factory:status`.
+- [Status](Status): the running and waiting jobs in `/factory:status`, and the factory pane with the next step for you.
 - [Docs step](Docs-Step): how the factory keeps this wiki up to date.
 - [README](https://github.com/donePM/software-factory/blob/main/README.md): install, commands, and safety notes.
 - [Design](https://github.com/donePM/software-factory/blob/main/docs/design/factory-1.0.md): the full design (in German).
@@ -88,3 +88,4 @@ This page links every feature page.
 ## Changes
 - #87: add the start page and the pipeline page.
 - #146: link the feature pages, not the job pages.
+- #150: Status link names the factory pane.
