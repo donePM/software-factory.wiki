@@ -58,6 +58,20 @@ At `maxRounds`, the job goes to `needs-human` with the round-limit stop and star
 Agents have no GitHub access.
 The factory tools push the branch and open the PR.
 
+## Texts module
+
+The plugin tests read the text of each agent, skill, and `pipeline.md` file from `plugins/factory/tests/generated/texts.ts`.
+The gate and CI fail when this file differs from the text files.
+The rule applies only when the worktree has `plugins/factory/scripts/texts.ts`.
+After the builder changes a file under `plugins/factory/agents/`, `plugins/factory/skills/`, or `plugins/factory/pipeline.md`, it runs `node plugins/factory/scripts/texts.ts`.
+It does this before the full test suite.
+It stages `plugins/factory/tests/generated/texts.ts` in the same commit as the text change.
+
+The `code-reviewer` has a matching check.
+A diff that changes such a text but leaves the module out of date is a `blocker`.
+The reviewer proves it with `node plugins/factory/scripts/texts.ts --check`.
+The rule lives in `agents/builder.md` and is enforced in `agents/code-reviewer.md`. They change together.
+
 ## Overlap with running jobs
 
 `job_create` and `job_sync` write `<jobDir>/running.md`.
@@ -186,3 +200,4 @@ The [Docs step](Docs-Step) page has the details.
 - #244: accept a review finding that the operator accepted in an issue comment.
 - #251: let `/factory:run <n>` resume a closed issue in `docs`.
 - #247: name the overlap with a running job in `running.md`, and skip its part in the spec.
+- #257: the builder regenerates the texts module after a text change, and the code reviewer flags a stale one.
