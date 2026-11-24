@@ -25,16 +25,21 @@ Each feature page ends with a `## Changes` list with the issue numbers.
    It updates the feature pages that the change touches.
    It creates a page only when no page fits.
 4. `job_advance` with `to: done` makes a new clone of the wiki.
+   The clone is `<jobDir>/wiki-push`, with `--depth 1`. A change in `<jobDir>/wiki` never reaches it.
    It writes the pages to that clone, not to the clone of the documenter.
-   It deletes the old `Issue-<n>.md` pages.
+   It runs `git rm` for each `Issue-<digits>.md` file.
    It pushes all changes in one commit `docs(wiki): document #<n>`.
+   With no change in the clone, it makes no commit and no push.
 5. The factory posts a `<!-- factory:docs -->` comment on the issue.
    The first line is `Docs:` and the links of the changed pages.
    The full `docs.md` text follows.
 6. The factory sets `done` and cleans up.
 
 A page name uses only letters, digits, and `-`, and ends in `.md`.
-The factory refuses other names and the names `Issue-<n>.md`.
+The factory refuses other names and the names `Issue-<n>.md` with the error `docs-bad-page`.
+It refuses `docs.md` with the error `docs-not-done` when the status is not `DONE`, when there is no page, or when a page is empty.
+Both errors come before any wiki git call.
+A failed clone in `job_sync` stops with the error `wiki-clone` and a `Fix:` line.
 
 ## Credentials
 
@@ -60,6 +65,12 @@ Fix the cause. Then run `/factory:run` without an issue number.
 The sweep sets `docs` again, and the documenter runs again.
 
 Two docs jobs can push at the same time. Then the second push fails, and the job goes to `needs-human`.
+
+## Limits
+
+- The documenter cannot delete or rename a feature page. Only the `Issue-<digits>.md` pages are deleted.
+- `_Sidebar.md` is not supported.
+- The `docs/wiki/` folder of the repo is not copied to the wiki.
 
 ## Changes
 - #133: rebuild `docs.md` from the docs comment.
