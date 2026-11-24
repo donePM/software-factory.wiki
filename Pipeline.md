@@ -52,6 +52,36 @@ An operator comment with the `(operator)` mark stays in `issue.md`.
 A `needs-info` job also resumes after an operator comment that is newer than the intake question.
 A marker comment and a comment that starts with `Factory stopped: ` do not count.
 
+### Reject command
+
+`/factory:reject <n> <reason>` ends a job in `needs-human`, `approved`, or `needs-info`.
+Only the operator starts it. The skill has `disable-model-invocation: true`.
+The first word is the issue number. The other words are the reason.
+The skill calls `job_sync`, then `job_advance` with `to: rejected` and the reason.
+Jobs in `spec`, `build`, `review`, `docs`, and `fastlane` cannot move to `rejected`.
+
+`job_advance` fails with `reason-required` when the reason is empty or only whitespace.
+It then changes no label, posts no comment, and closes nothing.
+Otherwise it does these steps in this order:
+1. It posts the comment `Rejected: <reason>` on the issue.
+2. It closes the PR of the job, when the PR is open. A job with `PR: none` skips this step.
+3. It deletes the remote branch `factory/<n>`. A branch that GitHub does not have (HTTP 404 or 422) is no error.
+4. It sets `factory:rejected`.
+5. It closes the issue as not planned.
+6. It returns the `cleanup` report.
+
+It does not read `intake.md`. A rejection from `intake` still needs `DECISION: REJECT` and a `## Reason` in `intake.md`.
+
+The cleanup of a rejected job with a PR keeps commits that GitHub does not have:
+- It fetches `refs/pull/<pr>/head` from `origin`.
+- When this commit is the same as the local branch `factory/<n>`, it deletes the branch with `git update-ref -d refs/heads/factory/<n> <sha>`. The old commit in the command makes git refuse when the branch moved.
+- When the commit differs, or the fetch fails, it keeps the branch. The `kept` list names it with a reason and a command to inspect it.
+- It never runs `git branch -D`.
+
+A rejected job with no PR uses the same merge check as a merged job.
+The sweep of a closed rejected job has no PR number. So a branch that a first cleanup kept stays kept.
+The skill tells the operator the result and each kept path with its command.
+
 ### Spec change after a review stop
 
 A review can stop a job with `Factory stopped: Round <N> needs a spec change.`
@@ -216,6 +246,7 @@ The approver writes `APPROVE` or `ESCALATE`.
 `ESCALATE` sets the job to `needs-human` and asks a question on the PR.
 A human reviews the PR and runs `/factory:merge <n>`.
 This command is the approval.
+To end the job instead, the human runs `/factory:reject <n> <reason>`.
 
 With `merge.auto: true` in `.factory/config.json`, an `APPROVE` starts the merge without a human step.
 An `ESCALATE` still waits for a human.
@@ -296,3 +327,4 @@ The [Docs step](Docs-Step) page has the details.
 - #176: fail the gate on a workflow action without a full commit SHA.
 - #163: add `/factory:feedback` and `/factory:answer` to post an operator comment and resume the job.
 - #187: run the custom checks of the `checks` key in `config.json` in the gate.
+- #162: add `/factory:reject` to end a job with a reason, and keep a local branch with unpushed commits.

@@ -36,6 +36,7 @@ The README gives the steps for Claude Desktop and for updates.
 | `/factory:status` | Shows the free slots and the ready, running, and waiting jobs. |
 | `/factory:approve <n>` | Records your approval on the PR. It merges nothing. |
 | `/factory:merge <n>` | Syncs the branch, runs the gate, and merges the PR. |
+| `/factory:reject <n> <reason>` | Ends the `needs-human`, `approved`, or `needs-info` job `n` with your reason. It closes the PR and the issue. |
 
 ## Job states
 
@@ -46,15 +47,15 @@ This label is the only place for the job state.
 |---|---|---|
 | (no state) | The issue is in the backlog. | `intake` |
 | `intake` | The intake agent reads the issue. | `spec`, `needs-info`, `rejected`, `needs-human` |
-| `needs-info` | The factory waits for an answer from the author or the operator. | `intake` |
+| `needs-info` | The factory waits for an answer from the author or the operator. | `intake`, `rejected` |
 | `spec` | The spec writer writes the spec. | `build`, `needs-human` |
 | `build` | The builder and the gate run. | `review`, `needs-human` |
 | `review` | The reviewers run. | `build`, `approved`, `needs-human` |
-| `approved` | The approver said yes. The PR waits for a human to merge. | `build`, `done`, `needs-human` |
-| `needs-human` | The job stopped. It waits for a human. | `build`, `done`, `needs-human` |
+| `approved` | The approver said yes. The PR waits for a human to merge. | `build`, `done`, `needs-human`, `rejected` |
+| `needs-human` | The job stopped. It waits for a human. | `build`, `done`, `needs-human`, `rejected` |
 | `docs` | The documenter updates the feature pages of the wiki. | `done`, `needs-human` |
 | `done` | The job is finished. | none |
-| `rejected` | The intake rejected the issue. | none |
+| `rejected` | The intake or the operator rejected the issue. | none |
 
 `fastlane` and `needs-design` are labels for later. They are not in use now.
 A merged PR can move a running job to `done` or `docs`.
@@ -92,3 +93,4 @@ This page links every feature page.
 - #146: link the feature pages, not the job pages.
 - #150: Status link names the factory pane.
 - #163: add `/factory:feedback` and `/factory:answer` to the commands.
+- #162: add `/factory:reject` and the moves to `rejected`.
