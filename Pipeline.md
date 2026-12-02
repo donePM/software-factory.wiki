@@ -215,6 +215,42 @@ A failed gate sends the job back to the builder in the same round.
 After 3 failed gates in one round, the job goes to `needs-human`.
 On a green gate, the factory pushes the branch and opens the PR.
 
+### Task runners
+
+The gate and the setup take a step from a task runner file at the stack path.
+A target matches only when its name is a step name: `install`, `format`, `lint`, `typecheck`, `build`, `test`, `audit`, or `start`.
+These files are read, each in this table:
+
+| File | Matches | Step command |
+|---|---|---|
+| `Makefile` | a line `<name>:` | `make -f Makefile <name>` |
+| `justfile` | a recipe `<name>:`, `@<name>:`, or `<name> arg:`. An assignment `<name> := ...` does not match. | `just --justfile justfile <name>` |
+| `Taskfile.yml` | a key at the first indent level below the top-level `tasks:` key. The same key below another top-level key, for example `vars:`, does not match. | `task --taskfile Taskfile.yml <name>` |
+| `mise.toml` | a header `[tasks.<name>]` or `[tasks."<name>"]`, or a line `<name> = ...` inside the `[tasks]` table. The same key in another table, for example `[env]`, does not match. | `mise run <name>` |
+
+For each step, the first source that has the step wins, in this order:
+1. `steps` in `.factory/config.json`.
+2. `Makefile`.
+3. `justfile`.
+4. `Taskfile.yml`.
+5. `mise.toml`.
+6. The step of the stack.
+
+A runner step has the source `runner`.
+`resolveSteps` reads only these four files, and only through the base reader, never from the branch.
+The match is a line match, not a YAML or TOML parser.
+It does not see flow style or multi-line keys.
+`mise run` has no flag to pick one file, and mise also reads parent and global config.
+The gate runs `mise run` only when the base `mise.toml` at the stack path names the task.
+The gate does not check that `just`, `task`, or `mise` is installed.
+A missing binary gives exit code 127, and the gate report shows the missing tool.
+
+The gate fails when a branch changes the commands that the steps run.
+This covers `Makefile`, `GNUmakefile`, `makefile`, `*.mk`, `.npmrc`, `justfile`, `Taskfile.yml`, and `mise.toml` (also `.mise.toml` and `mise.local.toml`), and the `scripts` of `package.json`:
+- The gate fails when the branch diff changes one of these files. `checks.md` lists the file under `## Scripts changed`.
+- The gate fails when one of these files is ignored at a stack path.
+- The gate fails when the worktree copy at a stack path differs from the base copy. This includes a file that the branch adds.
+
 ### Custom checks
 
 The operator can add extra shell commands to the optional `checks` key of `.factory/config.json`.
@@ -390,3 +426,4 @@ The [Docs step](Docs-Step) page has the details.
 - #265: count an approval from `/factory:approve` as the answer to an escalation in the next round.
 - #269: add the opt-in `queue.hold: false` key to start new issues while jobs wait.
 - #270: `/factory:run` without a number watches the queue every 10 minutes with a session cron.
+- #177: read `justfile`, `Taskfile.yml`, and `mise.toml` targets as task runners, and fail the gate when a branch changes them.
