@@ -273,6 +273,28 @@ The approver then notes the answer in `## Checks`.
 A new question, or a change to what the answer depends on, still gives `ESCALATE`.
 The answer removes no other reason to escalate. It is no merge approval.
 
+#### Operator approval as an answer
+
+`/factory:approve` records the approval as a marker comment `<!-- factory:approval -->` on the issue.
+On a foreign PR, the `approve` tool writes the PR review and also this comment, with the same body.
+On an own PR, it writes only the comment.
+The `merge` tool records the approval in the same way.
+
+`issue.md` shows the comment of the operator account as `## Operator approval at <time>`, with the body as `> ` quotes and no marker line.
+An approval marker comment of another author, for example the issue author, never gives the section, and its text stays out of the file.
+The heading has no `(operator)` mark, so the operator acceptance rule does not use it.
+
+An `## Operator approval` section later than the `## Last escalation` time counts as an answer to the quoted question.
+The approver then does this:
+1. It reads the `Reviewed commit: <sha>.` line of the approval.
+2. It checks the escalated scope with `git diff <sha> HEAD -- <files>` in the worktree.
+3. When the escalated code is the same, apart from lines from the base branch, it does not escalate for that question.
+4. When a commit after `<sha>` changes the escalated code, it gives `ESCALATE`.
+
+The approval accepts no review finding, no gate failure, and no `## Diff` finding.
+A new escalation updates the decision comment, so an older approval no longer counts.
+The approval of an earlier round is no merge approval for the new round. The human approves each merge.
+
 ### Operator acceptance
 
 The operator can accept one review finding in an issue comment.
@@ -328,3 +350,4 @@ The [Docs step](Docs-Step) page has the details.
 - #163: add `/factory:feedback` and `/factory:answer` to post an operator comment and resume the job.
 - #187: run the custom checks of the `checks` key in `config.json` in the gate.
 - #162: add `/factory:reject` to end a job with a reason, and keep a local branch with unpushed commits.
+- #265: count an approval from `/factory:approve` as the answer to an escalation in the next round.
