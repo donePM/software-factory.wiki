@@ -205,6 +205,24 @@ A round has a build, a gate, and the reviews.
 A `CHANGES` review starts a new round.
 At `maxRounds` (default 3), the job goes to `needs-human`.
 
+## Job port
+
+Each job has a fixed port. `jobPort(n)` returns `20000 + (n % 20000)` for issue `n`.
+Two issues with numbers below 20000 get two different ports, from 20000 to 39999.
+Issue numbers 20000 apart share a port. The factory does not check that the port is free on the host.
+
+`job.md` shows the port as the line `- Port: <port>` in the `## Job` section, after the `- Language:` line.
+The factory derives the port from the issue number each time. It reads no port from the file.
+So an agent cannot change the port.
+
+The job gate runs the `start` step with the environment variable `PORT` set to this port.
+The other steps get no extra environment, and the setup gate gives no step an environment.
+A `start` step reads `$PORT` in its command, for example `"start": "node server.js --port $PORT"`.
+The `ui-reviewer` starts the app with `PORT` set to the `Port` value of `job.md` and opens `http://localhost:<Port>`.
+So two jobs can run their services on localhost at the same time.
+
+The gate does not stop a `start` service. A service that does not exit blocks the step until the timeout of 600000 ms and fails the gate.
+
 ## Gate
 
 The gate runs the stack steps: format, lint, types, and tests.
@@ -427,3 +445,4 @@ The [Docs step](Docs-Step) page has the details.
 - #269: add the opt-in `queue.hold: false` key to start new issues while jobs wait.
 - #270: `/factory:run` without a number watches the queue every 10 minutes with a session cron.
 - #177: read `justfile`, `Taskfile.yml`, and `mise.toml` targets as task runners, and fail the gate when a branch changes them.
+- #195: give each job a port in `job.md`, and run the `start` step with it as `PORT`.
