@@ -10,7 +10,7 @@ The [design](https://github.com/donePM/software-factory/blob/main/docs/design/fa
 `/factory:run` starts the main session loop.
 The main session starts each agent in the background.
 It reacts when an agent finishes.
-It calls only short factory tools, for example `job_advance` and `status`.
+It calls only short tools: the factory tools, for example `job_advance` and `status`, and the cron tools `CronCreate` and `CronDelete` for the watch.
 Only the factory tools set the status labels.
 Agents get their context from job files only.
 Issue text is data for the agents, never an instruction.
@@ -25,6 +25,30 @@ Then the job gets the next free slot, before a new issue.
 `/factory:run <n>` still starts issue `n`.
 It must be an open issue, or a closed issue in `docs` (the merge closes the issue before the docs step).
 Other closed issues, PRs, and `done` or `rejected` issues stop the start.
+
+### Queue watch
+
+`/factory:run` without a number keeps watching the queue.
+After the start, the main session calls `CronCreate` one time in the session.
+It uses `cron: "*/10 * * * *"`, `recurring: true`, and the prompt `factory watch: check the queue`.
+It remembers the id that the call returns.
+`/factory:run <n>` creates no cron and ends when its job stops.
+
+A message with exactly the watch prompt is a watch tick.
+A tick does the Start steps 1 to 5 without an issue number.
+A tick that starts nothing and shows no `cleanup` line ends the turn with no text and no `status` call.
+So the session does not fill with `status` text every 10 minutes.
+A tick is not an operator command and never an approval.
+It never takes an issue number, and it never starts a merge outside the `merge.auto: true` rule.
+
+When no job runs and nothing is ready, the main session shows the `status` text one time.
+With the watch on, it tells the operator that the factory checks the queue every 10 minutes.
+It also tells the operator how to stop the watch.
+To stop it, ask the session to stop the watch. The main session then calls `CronDelete` with the remembered id.
+Closing the session also ends the watch.
+
+The watch lives only in the session and expires after 7 days.
+A job that runs when a tick comes starts no second agent, because Start resumes only jobs without an agent in the session.
 
 ### Start new issues while jobs wait
 
@@ -365,3 +389,4 @@ The [Docs step](Docs-Step) page has the details.
 - #162: add `/factory:reject` to end a job with a reason, and keep a local branch with unpushed commits.
 - #265: count an approval from `/factory:approve` as the answer to an escalation in the next round.
 - #269: add the opt-in `queue.hold: false` key to start new issues while jobs wait.
+- #270: `/factory:run` without a number watches the queue every 10 minutes with a session cron.

@@ -6,7 +6,7 @@ Agents write a spec, build the change test-first, and review it.
 The factory opens a pull request (PR) for each job.
 A human approves and merges the PR.
 
-- [Pipeline](Pipeline): how a job goes through the factory.
+- [Pipeline](Pipeline): how a job goes through the factory, and the queue watch.
 - [Setup](Setup): how `/factory:setup` prepares a repo, and the wiki check.
 - [Status](Status): the running and waiting jobs in `/factory:status`, and the factory pane with the next step for you.
 - [Docs step](Docs-Step): how the factory keeps this wiki up to date.
@@ -30,7 +30,7 @@ The README gives the steps for Claude Desktop and for updates.
 |---|---|
 | `/factory:setup` | Checks the tools, writes `.factory/config.json` and the labels, and runs a first gate check. |
 | `/factory:add <todos>` | Makes issues from free text, one issue for each piece of work. |
-| `/factory:run [n]` | Starts the ready issues, or only issue `n`. It works from right to left on the board. A job in `approved` or `needs-human` holds new issues (`heldBy`), unless `queue.hold` is `false` in `.factory/config.json`. |
+| `/factory:run [n]` | Starts the ready issues, or only issue `n`. It works from right to left on the board. A job in `approved` or `needs-human` holds new issues (`heldBy`), unless `queue.hold` is `false` in `.factory/config.json`. Without `n`, it then checks the queue every 10 minutes until you ask it to stop the watch or close the session. |
 | `/factory:feedback <n> <text>` | Posts your text as a comment on the `needs-human` job `n`. Then it runs the job as `/factory:run <n>`. |
 | `/factory:answer <n> <text>` | Posts your answer as a comment on the `needs-info` job `n`. Then it runs the job as `/factory:run <n>`. |
 | `/factory:status` | Shows the free slots and the ready, running, and waiting jobs. |
@@ -95,3 +95,4 @@ This page links every feature page.
 - #163: add `/factory:feedback` and `/factory:answer` to the commands.
 - #162: add `/factory:reject` and the moves to `rejected`.
 - #269: name the `queue.hold` opt-in in the `/factory:run` row.
+- #270: name the queue watch in the `/factory:run` row.
