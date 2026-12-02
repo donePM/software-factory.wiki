@@ -160,6 +160,8 @@ Their resume goes to `build`, and `to: spec` fails with `bad-state`.
 | `prober` | Runs a load and abuse test of an API job on `127.0.0.1`. See [Prober](Prober). | `round-N/probe.md` |
 | `approver` | Recommends `APPROVE` or `ESCALATE`. It never merges. | `decision.md` |
 | `merger` | Calls the `merge` tool one time. | nothing |
+| `integrator` | Resolves a small sync conflict in the worktree. | `merge/resolution.md` |
+| `resolution-reviewer` | Checks only the conflict resolution. | `merge/review-resolution.md` |
 | `documenter` | Updates the feature pages of the wiki after a merge. | `docs.md` |
 | `planner` | Turns a product idea of `/factory:plan` into ordered slices. | `product.md` |
 | `auditor` | Audits the repo for `/factory:audit`. See [Audit](Audit). | `.factory/audit/audit.md` or `security.md` |
@@ -425,7 +427,11 @@ The acceptance covers only the named finding. A new finding needs its own accept
 The `merger` agent calls the `merge` tool.
 The tool syncs the branch with the base branch and runs the gate again.
 Then it merges the PR through the GitHub API.
-A conflict with the base branch sends the job back to build.
+A mechanical conflict resolves in the tool.
+A small conflict goes to the `integrator` agent and the `resolution-reviewer` agent, with no new round.
+A larger conflict, a `CHANGES` verdict, or a red gate sends the job back to build.
+Merges run one at a time.
+The [Merge integrator](Merge-Integrator) page has the details.
 After the merge, the factory sets `done` and removes the worktree, the branch, and the job folder.
 
 ## Docs step
@@ -474,3 +480,4 @@ The [Docs step](Docs-Step) page has the details.
 - #279: the merge records the operator approval before a sync round.
 - #283: stop a start step that never exits.
 - #291: fail the gate when every step is skipped as not runnable.
+- #294: resolve sync conflicts in the merge in three levels.

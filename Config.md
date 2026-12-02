@@ -35,6 +35,7 @@ One schema in the plugin holds the defaults and the checks of all keys.
 | `baseBranch` | from setup | The branch that each job starts from and that each PR goes into. |
 | `merge.method` | `merge` | The merge method. Only a merge commit is supported. |
 | `merge.auto` | off | `true` starts the merge after an `APPROVE` without a human step. |
+| `merge.regenerate` | none | Generated files and the command that writes each one. A sync conflict in such a file resolves with the command. See [Merge integrator](Merge-Integrator). |
 | `routing.low` | `{ code: haiku }` | The reviewers and models for a low-risk job. |
 | `routing.medium` | `{ code: sonnet }` | The reviewers and models for a medium-risk job. |
 | `routing.high` | `{ code: sonnet, security: opus }` | The reviewers and models for a high-risk job, and for `/factory:review`. |
@@ -55,3 +56,4 @@ One schema in the plugin holds the defaults and the checks of all keys.
 - #165: add the `config_describe` and `config_set` tools.
 - #166: add `/factory:config` to guide you through the settings.
 - #167: run the `project.enabled` change in `config_set`.
+- #294: add the `merge.regenerate` key.

@@ -20,6 +20,7 @@ A human approves and merges the PR.
 - [Config](Config): `/factory:config` and the keys of `.factory/config.json`.
 - [GitHub App](GitHub-App): `/factory:setup bot`, and which login writes what.
 - [GitHub log](GitHub-Log): the write queue, rate limits, and the replay of pending writes.
+- [Merge integrator](Merge-Integrator): the three levels of a sync conflict in the merge, and `merge.regenerate`.
 - [Release](Release): `/factory:release` and the version proposal.
 - [README](https://github.com/donePM/software-factory/blob/main/README.md): install, commands, and safety notes.
 - [Design](https://github.com/donePM/software-factory/blob/main/docs/design/factory-1.0.md): the full design (in German).
@@ -128,3 +129,4 @@ This page links every feature page.
 - #200: add `/factory:review`, and link the [PR review](PR-Review) page.
 - #202: add `/factory:setup bot`, and link the [GitHub App](GitHub-App) page.
 - #275: link the [GitHub log](GitHub-Log) page.
+- #294: link the [Merge integrator](Merge-Integrator) page.
