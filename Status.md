@@ -38,6 +38,11 @@ The pane shows one view at a time:
 3. One or more jobs wait: the header, then the waiting job with the lowest issue number. It shows `#<n> <title> · waits for you`, the next-step text, a link, and a button with the command. A job with `command: null` has no button. Each other waiting job gets one line `#<n> <command>`, or `#<n> <next>` without a command.
 4. No job waits: the header, the ready count, and the running jobs. With no running job, a button copies `/factory:run` when `ready > 0`. With `ready = 0`, the pane shows "Nothing to do." and a button `/factory:add <text>` that copies `/factory:add ` with a space at the end.
 
+In view 4, the pane also shows the section "Done (today N)" below the running jobs.
+It has one row `#<n> <title>` for each job that was closed since local midnight.
+With no such job, the section is absent. When the read of the closed jobs fails, the section is absent too.
+With the wiki docs target, the close time of the issue stands for the time of `done`.
+
 A press on a button copies the text to the clipboard of the surface of the press.
 
 ## Factory widget
@@ -63,3 +68,4 @@ The pane in the dock and inline placement does not change.
 - #137: show a closed job after a failed wiki push, with the retry step.
 - #150: show the next human step, link, and copy button in the pane.
 - #151: add a compact text widget for the Desktop app.
+- #232: show the jobs done today in the factory pane.

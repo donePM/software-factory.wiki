@@ -150,14 +150,19 @@ Their resume goes to `build`, and `to: spec` fails with `bad-state`.
 
 | Agent | Step | Writes |
 |---|---|---|
-| `intake` | Reads the issue. Accepts it, asks the author (`needs-info`), or rejects it. | `intake.md` |
+| `intake` | Reads the issue. Accepts it, asks the author (`needs-info`), or rejects it. It also picks the lane: regular or `fastlane`. | `intake.md` |
+| `fastlane` | Runs only the `## Fastlane plan` of a small job. See [Fastlane](Fastlane). | commits, `fastlane.md` |
+| `designer` | Writes 2 or 3 HTML drafts with screenshots for a `ui-new` job. See [Design step](Design-Step). | `design/round-N/` |
 | `spec-writer` | Writes testable acceptance criteria. It reads the base code for each criterion. | `spec.md` |
 | `builder` | Builds the change test-first in the job worktree. | commits, `round-N/build.md` |
 | `gate-runner` | Runs the gate one time. | `round-N/checks.md` |
 | `code-reviewer`, `security-reviewer`, `ux-reviewer`, `ui-reviewer` | Review one round. | `round-N/review-<r>.md` |
+| `prober` | Runs a load and abuse test of an API job on `127.0.0.1`. See [Prober](Prober). | `round-N/probe.md` |
 | `approver` | Recommends `APPROVE` or `ESCALATE`. It never merges. | `decision.md` |
 | `merger` | Calls the `merge` tool one time. | nothing |
 | `documenter` | Updates the feature pages of the wiki after a merge. | `docs.md` |
+| `planner` | Turns a product idea of `/factory:plan` into ordered slices. | `product.md` |
+| `auditor` | Audits the repo for `/factory:audit`. See [Audit](Audit). | `.factory/audit/audit.md` or `security.md` |
 
 Agents have no GitHub access.
 The factory tools push the branch and open the PR.
@@ -221,7 +226,11 @@ A `start` step reads `$PORT` in its command, for example `"start": "node server.
 The `ui-reviewer` starts the app with `PORT` set to the `Port` value of `job.md` and opens `http://localhost:<Port>`.
 So two jobs can run their services on localhost at the same time.
 
-The gate does not stop a `start` service. A service that does not exit blocks the step until the timeout of 600000 ms and fails the gate.
+The gate skips the default `start` step of a stack.
+A configured `start` step runs in its own process group with a timeout of 60 s.
+It passes when the port answers on `127.0.0.1:$PORT`, or when the process still runs after 30 s.
+Then the gate stops the process and its children. An early exit gives the exit code of the step.
+The [Stacks](Stacks) page has the details.
 
 ## Gate
 
@@ -232,6 +241,13 @@ The gate always uses the plugin and the config of the main checkout, never the b
 A failed gate sends the job back to the builder in the same round.
 After 3 failed gates in one round, the job goes to `needs-human`.
 On a green gate, the factory pushes the branch and opens the PR.
+
+The gate also fails in these cases:
+- `## No step ran`: every step was skipped as not runnable on this machine.
+- `## Baseline grown`: a static analysis baseline has more entries than at the merge base.
+- `## Fastlane limit`: a fastlane diff is larger than the limit. See [Fastlane](Fastlane).
+
+The [Stacks](Stacks) page has the steps of each stack.
 
 ### Task runners
 
@@ -326,7 +342,10 @@ The check matches `uses:` lines one by one. It is not a YAML parser, so multi-li
 
 The intake gives the surfaces of the change.
 The factory routes the reviewers from these surfaces: code, security, ux, and ui.
+An API job also gets the [prober](Prober). Its `probe.md` counts as a routed review.
 The routed reviewers run in parallel.
+The security reviewer checks the diff against OWASP ASVS 5.0 level 1 and 2. See [Audit](Audit).
+The `ui-reviewer` screenshots go to the `factory-assets` branch and show in the round comment. See [Design step](Design-Step).
 The factory waits for all routed review files before the next step.
 When all reviews say `PASS`, the approver starts.
 
@@ -369,7 +388,7 @@ The answer removes no other reason to escalate. It is no merge approval.
 `/factory:approve` records the approval as a marker comment `<!-- factory:approval -->` on the issue.
 On a foreign PR, the `approve` tool writes the PR review and also this comment, with the same body.
 On an own PR, it writes only the comment.
-The `merge` tool records the approval in the same way.
+The `merge` tool records the approval in the same way, before a sync round.
 
 `issue.md` shows the comment of the operator account as `## Operator approval at <time>`, with the body as `> ` quotes and no marker line.
 An approval marker comment of another author, for example the issue author, never gives the section, and its text stays out of the file.
@@ -446,3 +465,12 @@ The [Docs step](Docs-Step) page has the details.
 - #270: `/factory:run` without a number watches the queue every 10 minutes with a session cron.
 - #177: read `justfile`, `Taskfile.yml`, and `mise.toml` targets as task runners, and fail the gate when a branch changes them.
 - #195: give each job a port in `job.md`, and run the `start` step with it as `PORT`.
+- #160: the security reviewer checks each diff against ASVS 5.0.
+- #188: the intake picks the fastlane lane, and the fastlane agent runs the plan.
+- #192: add the designer agent for `ui-new` jobs.
+- #194: show the ui-reviewer screenshots in the round comment.
+- #197: an API job gets the prober, and `probe.md` counts as a review.
+- #186: fail the gate when a static analysis baseline grows.
+- #279: the merge records the operator approval before a sync round.
+- #283: stop a start step that never exits.
+- #291: fail the gate when every step is skipped as not runnable.

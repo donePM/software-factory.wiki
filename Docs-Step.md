@@ -85,7 +85,14 @@ A failed clone or push adds a `Fix:` line.
 Fix the cause. Then run `/factory:run` without an issue number.
 The sweep sets `docs` again, and the documenter runs again.
 
-Two docs jobs can push at the same time. Then the second push fails, and the job goes to `needs-human`.
+## Pages that changed after the clone
+
+`job_sync` also writes `<jobDir>/wiki.tree`. This file is the output of `git ls-tree HEAD` in the clone.
+Before the push, `job_advance` with `to: done` compares each page of `docs.md` with the remote wiki.
+When another job pushed one of these pages after the clone, the factory pushes nothing.
+It deletes `docs.md` and returns the state `docs` with a `stale` list of the pages.
+Then the pipeline calls `job_sync` for a new clone and starts the documenter again.
+So a docs step never overwrites the pages of another job.
 
 ## Limits
 
@@ -100,3 +107,4 @@ Two docs jobs can push at the same time. Then the second push fails, and the job
 - #146: keep one page for each feature, and delete the `Issue-<n>` pages.
 - #251: let `/factory:run <n>` resume a closed issue in `docs`.
 - #246: the documenter writes `docs.md` only with `Write`, and reads with Bash only.
+- #284: never overwrite wiki pages that another job pushed after the clone.
