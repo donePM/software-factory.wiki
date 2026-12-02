@@ -26,6 +26,19 @@ Then the job gets the next free slot, before a new issue.
 It must be an open issue, or a closed issue in `docs` (the merge closes the issue before the docs step).
 Other closed issues, PRs, and `done` or `rejected` issues stop the start.
 
+### Start new issues while jobs wait
+
+The hold is on by default.
+The operator can set `queue.hold: false` in `.factory/config.json` to turn it off.
+Then no job holds new issues, and `heldBy` is empty.
+`next` comes from all of `ready`, up to the free slots.
+Unblocked `needs-human` jobs stay first.
+`/factory:status` then shows no hold line.
+`queue.hold: true`, or no `queue` key, keeps the hold.
+`validateConfig` gives `queue must be an object` when `queue` is not an object.
+It gives `queue.hold must be a boolean` when `hold` is set and is not a boolean.
+With the hold off, several PRs can wait for a review at the same time.
+
 ### Feedback and answer commands
 
 Two commands post the operator comment and resume the job in one step:
@@ -351,3 +364,4 @@ The [Docs step](Docs-Step) page has the details.
 - #187: run the custom checks of the `checks` key in `config.json` in the gate.
 - #162: add `/factory:reject` to end a job with a reason, and keep a local branch with unpushed commits.
 - #265: count an approval from `/factory:approve` as the answer to an escalation in the next round.
+- #269: add the opt-in `queue.hold: false` key to start new issues while jobs wait.
